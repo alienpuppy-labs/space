@@ -1,0 +1,22 @@
+# Unified Interstellar Calculator 🚀
+
+A lightweight, single-file web application that calculates the fuel mass, time dilation, and flight profiles for theoretical interstellar journeys. 
+
+Unlike standard rocket calculators that break down at fractions of the speed of light, this tool uses a unified physics engine. It seamlessly scales from classical, slow-coasting missions to relativistic, constant-acceleration burns without breaking causality.
+
+## ✨ Features
+
+* **Unified Math Engine:** Uses a bisection search algorithm to dynamically transition between the standard Tsiolkovsky rocket equation and the Relativistic Rocket Equation.
+* **Relativistic Time Dilation:** Calculates the difference between "Earth Time" (objective observer) and "Ship Time" (crew perspective) as the vessel approaches $1.0c$.
+* **Causality Protection:** Built-in safeguards prevent inputs that would require Faster-Than-Light (FTL) travel, halting the math before the laws of physics are broken.
+* **Mission Profile Visualizer:** A dynamic CSS bar that visually represents the ratio of the acceleration burn, coasting phase, and deceleration burn.
+* **Zero Dependencies:** Pure HTML, CSS, and vanilla JavaScript. No external libraries required.
+
+## 🚀 How to Use
+
+Simply clone the repository and open the HTML file in any modern web browser.
+
+```bash
+git clone [https://github.com/YOUR-USERNAME/interstellar-calculator.git](https://github.com/YOUR-USERNAME/interstellar-calculator.git)
+cd interstellar-calculator
+# Open the html file in your browser
