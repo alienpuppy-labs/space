@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unified Interstellar Calculator</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --panel-bg: #1a2235;
+            --text-main: #e2e8f0;
+            --accent: #38bdf8;
+            --accent-glow: #0ea5e9;
+            --success: #10b981;
+            --burn: #f43f5e;
+            --coast: #6366f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--accent);
+            text-shadow: 0 0 10px var(--accent-glow);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        p.subtitle {
+            color: #94a3b8;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .container {
+            background-color: var(--panel-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 650px;
+        }
+
+        .control-group { margin-bottom: 1.5rem; }
+        .control-group label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        .profile-bar {
+            display: flex;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+            background: #0f172a;
+        }
+
+        .bar-accel { background: var(--burn); transition: width 0.1s; }
+        .bar-coast { background: var(--coast); transition: width 0.1s; }
+        .bar-decel { background: var(--burn); transition: width 0.1s; }
+
+        .profile-legend {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 1.5rem;
+        }
+
+        .results {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #334155;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+            background: rgba(255,255,255,0.05);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+        }
+
+        .result-value {
+            font-weight: bold;
+            color: var(--accent);
+            text-shadow: 0 0 5px rgba(56, 189, 248, 0.4);
+        }
+
+        .time-box { border-left: 3px solid var(--success); }
+        .fuel-box { border-left: 3px solid var(--burn); font-size: 1.2rem; }
+
+        .space-scene {
+            width: 100%;
+            height: 100px;
+            background: #020617;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+
+        .stars {
+            position: absolute; width: 200%; height: 100%;
+            background-image: 
+                radial-gradient(1px 1px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 40px 70px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 90px 40px, #ffffff, rgba(0,0,0,0));
+            background-repeat: repeat; background-size: 200px 100px;
+            animation: drift 20s linear infinite;
+        }
+
+        .rocket {
+            position: absolute; top: 50%; left: 5%;
+            transform: translateY(-50%); font-size: 2rem;
+            filter: drop-shadow(0 0 10px var(--accent-glow));
+            transition: left 0.5s linear;
+        }
+
+        .presets { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+        button {
+            background-color: #334155; color: white; border: none;
+            padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; flex: 1;
+        }
+        button:hover { background-color: var(--accent); }
+
+        @keyframes drift {
+            from { transform: translateX(0); }
+            to { transform: translateX(-100px); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Interstellar Calculator</h1>
+    <p class="subtitle">Unified Relativistic Flight Engine</p>
+
+    <div class="container">
+        
+        <div class="presets">
+            <button onclick="setPreset(1)">Load Fusion (0.05c)</button>
+            <button onclick="setPreset(2)">Load Antimatter (1.0c)</button>
+        </div>
+
+        <div class="control-group">
+            <label>Payload Mass: <span id="payload_val">1</span> kg</label>
+            <input type="range" id="payload" min="1" max="100000" step="10" value="1" oninput="calculate()">
+        </div>
+
+        <div class="control-group">
+            <label>Trip Distance: <span id="dist_val">3</span> Light Years</label>
+            <input type="range" id="distance" min="1" max="50" step="0.5" value="3" oninput="calculate()">
+        </div>
+
+        <div class="control-group">
+            <label>Engine Acceleration: <span id="accel_val">1.0</span> g</label>
+            <input type="range" id="accel" min="0.1" max="10" step="0.1" value="1.0" oninput="calculate()">
+        </div>
+
+        <div class="control-group" style="background: rgba(99, 102, 241, 0.1); padding: 1rem; border-radius: 8px; border: 1px solid var(--coast);">
+            <label style="color: #a5b4fc;">Coasting Time (Earth Years): <span id="coast_val">0</span> Years</label>
+            <input type="range" id="coast" min="0" max="1000" step="1" value="0" oninput="calculate()">
+        </div>
+
+        <div class="control-group">
+            <label>Exhaust Velocity (v<sub>e</sub>): <span id="ve_val">1.00</span> c</label>
+            <input type="range" id="ve" min="0.01" max="1.0" step="0.01" value="1.00" oninput="calculate()">
+        </div>
+
+        <div class="profile-bar">
+            <div class="bar-accel" id="bar_accel" style="width: 50%;"></div>
+            <div class="bar-coast" id="bar_coast" style="width: 0%;"></div>
+            <div class="bar-decel" id="bar_decel" style="width: 50%;"></div>
+        </div>
+        <div class="profile-legend">
+            <span>Burn Phase</span>
+            <span style="color: #a5b4fc;">Coast Phase</span>
+            <span>Burn Phase</span>
+        </div>
+
+        <div class="results">
+            <div class="result-item">
+                <span>Cruising Speed (Max Velocity):</span>
+                <span class="result-value" id="speed_out">0.00% of c</span>
+            </div>
+            
+            <div class="result-item time-box">
+                <span>Total Time (Earth Perspective):</span>
+                <span class="result-value" id="earth_time_out">0 Years</span>
+            </div>
+            
+            <div class="result-item time-box">
+                <span>Total Time (Ship / Crew Perspective):</span>
+                <span class="result-value" id="ship_time_out">0 Years</span>
+            </div>
+
+            <div class="result-item fuel-box">
+                <span>Total Fuel Needed:</span>
+                <span class="result-value" id="fuel_out" style="color: var(--burn);">0 kg</span>
+            </div>
+        </div>
+
+        <div class="space-scene">
+            <div class="stars"></div>
+            <div class="rocket" id="rocket">🚀</div>
+        </div>
+    </div>
+
+    <script>
+        // Physics Constants
+        const c = 299792458; // m/s
+        const ly = 9.4607e15; // meters in a light year
+        const g = 9.80665; // m/s^2
+        const secPerYear = 31557600;
+
+        function setPreset(type) {
+            if(type === 1) { document.getElementById('ve').value = 0.05; } 
+            if(type === 2) { document.getElementById('ve').value = 1.0; }  
+            calculate();
+        }
+
+        function formatMass(mass) {
+            if(mass > 1e9 || isNaN(mass)) return mass.toExponential(2) + " kg";
+            return mass.toLocaleString(undefined, {maximumFractionDigits: 2}) + " kg";
+        }
+
+        function calculate() {
+            // 1. Get User Inputs
+            const payload = parseFloat(document.getElementById('payload').value);
+            const distanceLY = parseFloat(document.getElementById('distance').value);
+            const accel_g = parseFloat(document.getElementById('accel').value);
+            const coastTimeYrs = parseFloat(document.getElementById('coast').value);
+            const ve_frac = parseFloat(document.getElementById('ve').value);
+            
+            // Update UI Labels
+            document.getElementById('payload_val').innerText = payload.toLocaleString();
+            document.getElementById('dist_val').innerText = distanceLY;
+            document.getElementById('accel_val').innerText = accel_g.toFixed(1);
+            document.getElementById('coast_val').innerText = coastTimeYrs;
+            document.getElementById('ve_val').innerText = ve_frac.toFixed(2);
+
+            // 2. Convert to Standard Units
+            const D = distanceLY * ly; 
+            const a = accel_g * g; 
+            const t_coast_sec = coastTimeYrs * secPerYear;
+
+            let d_accel = 0; // Distance spent accelerating (meters)
+            let gamma_max = 1;
+            let v_cruise = 0;
+
+            // 3. The Bisection Solver
+            if (t_coast_sec === 0) {
+                // Pure Constant Acceleration
+                d_accel = D / 2;
+                gamma_max = 1 + (a * d_accel) / (c * c);
+                v_cruise = c * Math.sqrt(1 - 1 / (gamma_max * gamma_max));
+            } else {
+                // Hybrid Coasting (Solve for acceleration distance)
+                let low = 0;
+                let high = D / 2;
+                
+                for (let i = 0; i < 60; i++) {
+                    let mid = (low + high) / 2;
+                    let g_test = 1 + (a * mid) / (c * c);
+                    let v_test = c * Math.sqrt(1 - 1 / (g_test * g_test));
+                    let d_test = (2 * mid) + (v_test * t_coast_sec);
+
+                    if (d_test < D) {
+                        low = mid; // Need to burn longer
+                    } else {
+                        high = mid; // Burn was too long
+                    }
+                }
+                d_accel = (low + high) / 2;
+                gamma_max = 1 + (a * d_accel) / (c * c);
+                v_cruise = c * Math.sqrt(1 - 1 / (gamma_max * gamma_max));
+            }
+
+            // 4. Calculate Times & Distances
+            const d_coast = D - (2 * d_accel);
+            
+            // Earth Time
+            const t_accel_earth = (c / a) * Math.sqrt((gamma_max * gamma_max) - 1);
+            const t_coast_earth = v_cruise > 0 ? (d_coast / v_cruise) : 0;
+            const t_earth_total = ((t_accel_earth * 2) + t_coast_earth) / secPerYear;
+
+            // Ship Time (accounting for time dilation)
+            const t_accel_ship = (c / a) * Math.acosh(gamma_max);
+            const t_coast_ship = t_coast_earth / gamma_max; // Time passes slower while coasting!
+            const t_ship_total = ((t_accel_ship * 2) + t_coast_ship) / secPerYear;
+
+            // 5. Fuel Math (Relativistic Rocket Equation)
+            const exponent = 2 / ve_frac;
+            const massRatio = Math.pow(gamma_max + Math.sqrt((gamma_max * gamma_max) - 1), exponent);
+            const fuelMass = (payload * massRatio) - payload;
+
+            // 6. Update Outputs
+            document.getElementById('speed_out').innerText = (v_cruise / c * 100).toFixed(2) + '% of c';
+            document.getElementById('earth_time_out').innerText = t_earth_total.toFixed(2) + " Years";
+            document.getElementById('ship_time_out').innerText = t_ship_total.toFixed(2) + " Years";
+            document.getElementById('fuel_out').innerText = formatMass(fuelMass);
+
+            // 7. Update Mission Profile Visual Bar
+            const accelPct = (d_accel / D) * 100;
+            const coastPct = (d_coast / D) * 100;
+            document.getElementById('bar_accel').style.width = accelPct + '%';
+            document.getElementById('bar_coast').style.width = coastPct + '%';
+            document.getElementById('bar_decel').style.width = accelPct + '%';
+        }
+
+        // Animation logic
+        let journeyInterval;
+        let progress = 0;
+        function startJourney() {
+            clearInterval(journeyInterval);
+            progress = 0;
+            const rocket = document.getElementById('rocket');
+            journeyInterval = setInterval(() => {
+                progress += 0.5; 
+                if(progress > 100) progress = 0; 
+                rocket.style.left = progress + '%';
+                
+                // Read current width to determine turnaround point
+                const accelWidth = parseFloat(document.getElementById('bar_accel').style.width);
+                const coastWidth = parseFloat(document.getElementById('bar_coast').style.width);
+                const turnaroundPoint = accelWidth + coastWidth;
+
+                if(progress >= turnaroundPoint && progress < 100) {
+                    rocket.style.transform = 'translateY(-50%) scaleX(-1)';
+                } else {
+                    rocket.style.transform = 'translateY(-50%) scaleX(1)';
+                }
+            }, 50);
+        }
+
+        calculate();
+        startJourney();
+    </script>
+</body>
+</html>
