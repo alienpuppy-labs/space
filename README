@@ -12,11 +12,4 @@ Unlike standard rocket calculators that break down at fractions of the speed of 
 * **Mission Profile Visualizer:** A dynamic CSS bar that visually represents the ratio of the acceleration burn, coasting phase, and deceleration burn.
 * **Zero Dependencies:** Pure HTML, CSS, and vanilla JavaScript. No external libraries required.
 
-## 🚀 How to Use
 
-Simply clone the repository and open the HTML file in any modern web browser.
-
-```bash
-git clone [https://github.com/YOUR-USERNAME/interstellar-calculator.git](https://github.com/YOUR-USERNAME/interstellar-calculator.git)
-cd interstellar-calculator
-# Open the html file in your browser
